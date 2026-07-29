@@ -1,0 +1,1008 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>حاسبة المعدل</title>
+<style>
+  @import url('https://fonts.googleapis.com/css2?family=Amiri:wght@400;700&family=EB+Garamond:wght@400;500;600;700&family=Cormorant+Garamond:wght@500;600;700&display=swap');
+
+  :root {
+    --bg:        #f3efe6;
+    --paper:     #fbf9f3;
+    --ink:       #1a1a1a;
+    --line:      #1a1a1a;
+    --muted:     #6b6355;
+    --good:      #1a1a1a;
+    --warn:      #4a4a4a;
+    --bad:       #8a1c1c;
+    --serif-en:  'EB Garamond', 'Cormorant Garamond', serif;
+    --serif-ar:  'Amiri', serif;
+  }
+
+  * , *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+  html[dir="rtl"] body { font-family: var(--serif-ar); }
+  html[dir="ltr"] body { font-family: var(--serif-en); }
+
+  body {
+    background: var(--bg);
+    background-image: radial-gradient(rgba(0,0,0,0.035) 1px, transparent 1px);
+    background-size: 3px 3px;
+    color: var(--ink);
+    min-height: 100vh;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    padding: 20px 16px 60px;
+  }
+
+  /* ── Top bar ── */
+  .topbar {
+    width: 100%;
+    max-width: 760px;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    margin-bottom: 22px;
+  }
+
+  .back-btn {
+    background: transparent;
+    color: var(--ink);
+    border: none;
+    font-family: inherit;
+    font-size: 14px;
+    letter-spacing: 0.02em;
+    cursor: pointer;
+    padding: 8px 4px;
+    visibility: hidden;
+  }
+  .back-btn.show { visibility: visible; }
+  .back-btn:hover { opacity: 0.6; }
+
+  .lang-btn {
+    background: var(--ink);
+    color: var(--paper);
+    border: 1px solid var(--ink);
+    font-family: var(--serif-en);
+    font-size: 13px;
+    letter-spacing: 0.06em;
+    padding: 8px 18px;
+    cursor: pointer;
+    transition: all 0.2s;
+  }
+
+  .lang-btn:hover { background: var(--paper); color: var(--ink); }
+
+  /* ── Header ── */
+  header {
+    text-align: center;
+    margin-bottom: 40px;
+    padding-bottom: 22px;
+    border-bottom: 3px double var(--line);
+    width: 100%;
+    max-width: 760px;
+  }
+
+  .eyebrow {
+    font-size: 12px;
+    letter-spacing: 0.25em;
+    color: var(--muted);
+    text-transform: uppercase;
+    margin-bottom: 10px;
+  }
+  html[dir="rtl"] .eyebrow { letter-spacing: 0.08em; text-transform: none; }
+
+  h1 {
+    font-size: clamp(1.9rem, 5vw, 3rem);
+    font-weight: 700;
+    line-height: 1.15;
+    letter-spacing: -0.01em;
+  }
+
+  .subtitle {
+    margin-top: 10px;
+    color: var(--muted);
+    font-size: 15px;
+    font-style: italic;
+  }
+  html[dir="rtl"] .subtitle { font-style: normal; }
+
+  /* ── Card ── */
+  .card {
+    width: 100%;
+    max-width: 760px;
+    background: var(--paper);
+    border: 2px solid var(--ink);
+    box-shadow: 6px 6px 0 rgba(0,0,0,0.08);
+  }
+
+  /* ── Choice grid (year / branch selection) ── */
+  .choice-grid {
+    width: 100%;
+    max-width: 760px;
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(210px, 1fr));
+    gap: 16px;
+  }
+
+  .choice-card {
+    background: var(--paper);
+    border: 2px solid var(--ink);
+    box-shadow: 6px 6px 0 rgba(0,0,0,0.08);
+    padding: 26px 20px;
+    text-align: center;
+    cursor: pointer;
+    transition: transform 0.15s ease, box-shadow 0.15s ease;
+  }
+  .choice-card:hover {
+    transform: translate(-2px, -2px);
+    box-shadow: 8px 8px 0 rgba(0,0,0,0.1);
+  }
+  .choice-card:active { transform: translate(0, 0); box-shadow: 3px 3px 0 rgba(0,0,0,0.08); }
+
+  .choice-card .choice-title {
+    font-size: 1.3rem;
+    font-weight: 700;
+  }
+  .choice-card .choice-sub {
+    margin-top: 6px;
+    font-size: 12.5px;
+    color: var(--muted);
+    letter-spacing: 0.04em;
+  }
+
+  .choice-card.disabled {
+    cursor: not-allowed;
+    opacity: 0.45;
+  }
+  .choice-card.disabled:hover { transform: none; box-shadow: 6px 6px 0 rgba(0,0,0,0.08); }
+
+  /* ── Table (calculator) ── */
+  table { width: 100%; border-collapse: collapse; }
+  thead tr { background: var(--ink); }
+
+  th {
+    font-size: 11px;
+    letter-spacing: 0.14em;
+    text-transform: uppercase;
+    color: var(--paper);
+    padding: 14px 18px;
+    text-align: left;
+    font-weight: 600;
+  }
+  html[dir="rtl"] th { text-align: right; text-transform: none; letter-spacing: 0.02em; }
+  th:not(:first-child) { text-align: center; }
+
+  tbody tr { border-top: 1px solid #c9c2b0; }
+  tbody tr:hover { background: rgba(0,0,0,0.025); }
+
+  td { padding: 14px 18px; font-size: 16px; vertical-align: middle; }
+  td:not(:first-child) { text-align: center; }
+
+  .subject-name { font-weight: 600; }
+  .coeff { color: var(--muted); font-size: 13px; }
+
+  .score-input {
+    width: 72px;
+    background: var(--bg);
+    border: 1.5px solid var(--ink);
+    color: var(--ink);
+    font-family: var(--serif-en);
+    font-size: 15px;
+    font-weight: 700;
+    text-align: center;
+    padding: 7px 6px;
+    transition: box-shadow 0.2s;
+    -moz-appearance: textfield;
+    appearance: textfield;
+  }
+  .score-input::-webkit-outer-spin-button,
+  .score-input::-webkit-inner-spin-button { -webkit-appearance: none; }
+  .score-input:focus { outline: none; box-shadow: 0 0 0 3px rgba(0,0,0,0.12); }
+  .score-input.invalid { border-color: var(--bad); box-shadow: 0 0 0 3px rgba(138,28,28,0.12); }
+
+  .weighted { font-size: 13px; color: var(--muted); min-width: 48px; display: inline-block; }
+  .weighted.filled { color: var(--ink); font-weight: 600; }
+
+  .footer-row td { padding: 20px 18px; border-top: 3px double var(--line); }
+
+  .gpa-section { display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: 12px; }
+
+  .gpa-label { font-size: 12px; color: var(--muted); letter-spacing: 0.1em; text-transform: uppercase; }
+  html[dir="rtl"] .gpa-label { text-transform: none; }
+
+  .gpa-value { font-size: 2.3rem; font-weight: 700; letter-spacing: -0.01em; }
+  .gpa-value.bad { color: var(--bad); }
+  .gpa-value.empty { color: var(--muted); }
+
+  .gpa-meta { font-size: 12px; color: var(--muted); }
+
+  .grade-badge {
+    display: inline-block;
+    padding: 5px 14px;
+    border: 1.5px solid var(--ink);
+    font-size: 12px;
+    font-weight: 600;
+    letter-spacing: 0.06em;
+  }
+  .grade-badge.bad { border-color: var(--bad); color: var(--bad); }
+
+  .progress-wrap { width: 100%; max-width: 760px; margin-top: 14px; }
+  .progress-bar-bg { height: 3px; background: #c9c2b0; overflow: hidden; }
+  .progress-bar-fill { height: 100%; background: var(--ink); width: 0%; transition: width 0.4s ease; }
+  .progress-bar-fill.bad { background: var(--bad); }
+
+  .reset-btn {
+    margin-top: 22px;
+    background: var(--paper);
+    border: 1.5px solid var(--ink);
+    color: var(--ink);
+    font-size: 12px;
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+    padding: 9px 20px;
+    cursor: pointer;
+    transition: all 0.2s;
+  }
+  html[dir="rtl"] .reset-btn { text-transform: none; }
+  .reset-btn:hover { background: var(--ink); color: var(--paper); }
+
+  .hint { font-size: 12px; color: var(--muted); margin-top: 18px; letter-spacing: 0.02em; }
+
+  .placeholder-note {
+    padding: 40px 24px;
+    text-align: center;
+    color: var(--muted);
+    font-size: 14px;
+    line-height: 1.8;
+  }
+
+  /* ── Footer ── */
+  .site-footer {
+    margin-top: 48px;
+    padding-top: 22px;
+    border-top: 3px double var(--line);
+    width: 100%;
+    max-width: 760px;
+    text-align: center;
+    color: var(--muted);
+    font-size: 13px;
+    line-height: 1.9;
+  }
+
+  .site-footer .credit { color: var(--ink); font-weight: 600; }
+
+  .site-footer a {
+    color: var(--ink);
+    text-decoration: none;
+    border-bottom: 1px solid var(--ink);
+  }
+  .site-footer a:hover { opacity: 0.6; }
+
+  .site-footer .charity-note {
+    margin-top: 6px;
+    font-style: italic;
+    font-size: 12px;
+  }
+  html[dir="rtl"] .site-footer .charity-note { font-style: normal; }
+
+  @media (max-width: 500px) {
+    th, td { padding: 11px 10px; }
+    .score-input { width: 58px; font-size: 14px; }
+    .gpa-value { font-size: 1.7rem; }
+  }
+
+  [hidden] { display: none !important; }
+</style>
+</head>
+<body>
+
+  <div class="topbar">
+    <button class="back-btn" id="back-btn" onclick="goBack()" data-ar="→ رجوع" data-en="→ Back">→ رجوع</button>
+    <button class="lang-btn" id="lang-toggle" onclick="toggleLang()">EN / English</button>
+  </div>
+
+  <header>
+    <p class="eyebrow" id="eyebrow"></p>
+    <h1 id="page-title"></h1>
+    <p class="subtitle" id="page-subtitle"></p>
+  </header>
+
+  <!-- Screen 1: Year selection -->
+  <div class="choice-grid" id="screen-year"></div>
+
+  <!-- Screen 2: Branch selection -->
+  <div class="choice-grid" id="screen-branch" hidden></div>
+
+  <!-- Screen 3: Calculator -->
+  <div id="screen-calc" hidden style="width:100%; display:flex; flex-direction:column; align-items:center;">
+    <div class="card">
+      <table id="gpa-table">
+        <thead>
+          <tr>
+            <th data-ar="المادة" data-en="Subject">المادة</th>
+            <th data-ar="المعامل" data-en="Coeff">المعامل</th>
+            <th data-ar="العلامة /20" data-en="Score /20">العلامة /20</th>
+            <th data-ar="الموزونة" data-en="Weighted">الموزونة</th>
+          </tr>
+        </thead>
+        <tbody id="tbody"></tbody>
+        <tfoot>
+          <tr class="footer-row">
+            <td colspan="4">
+              <div class="gpa-section">
+                <div>
+                  <div class="gpa-label" data-ar="المعدل العام" data-en="Average GPA">المعدل العام</div>
+                  <div class="gpa-value empty" id="gpa-display">—</div>
+                  <div class="gpa-meta" id="gpa-meta"></div>
+                </div>
+                <div style="text-align:end">
+                  <div class="grade-badge" id="grade-badge" data-ar="أدخل العلامات" data-en="Enter scores">أدخل العلامات</div>
+                </div>
+              </div>
+            </td>
+          </tr>
+        </tfoot>
+      </table>
+    </div>
+
+    <div class="progress-wrap">
+      <div class="progress-bar-bg">
+        <div class="progress-bar-fill" id="progress-fill"></div>
+      </div>
+    </div>
+
+    <button class="reset-btn" onclick="resetAll()" data-ar="↺ إعادة تصفير الكل" data-en="↺ Reset all scores">↺ إعادة تصفير الكل</button>
+    <p class="hint" data-ar="المعدل = مج (العلامة × المعامل) ÷ مج (المعامل)" data-en="GPA = Σ(score × coeff) ÷ Σ(coeff)">المعدل = مج (العلامة × المعامل) ÷ مج (المعامل)</p>
+  </div>
+
+  <div class="site-footer">
+    <div class="credit" data-ar="من إنجاز إسلام المعروف بـ kyojiisle69" data-en="Created by islem aka kyojiisle69">من إنجاز إسلام المعروف بـ kyojiisle69</div>
+    <div><a href="https://instagram.com/islem_b850" target="_blank" rel="noopener noreferrer">@islem_b850</a></div>
+    <div>© 2026 kyojiisle69. <span data-ar="جميع الحقوق محفوظة." data-en="All rights reserved.">جميع الحقوق محفوظة.</span></div>
+    <div class="charity-note" data-ar="مشروع تطوعي وتحفيزي مستقل، غير تابع لأي جهة حكومية." data-en="An independent charity & motivational project — not affiliated with any government entity.">مشروع تطوعي وتحفيزي مستقل، غير تابع لأي جهة حكومية.</div>
+  </div>
+
+<script>
+  /* ============================================================
+     DATA
+     Fill in `subjects` for each branch as: { en, ar, coeff }
+     Branches with an empty subjects array show a placeholder
+     screen instead of the table, so the app runs today and each
+     branch "lights up" the moment its subjects are added.
+     ============================================================ */
+  const DATA = {
+    y1: {
+      label: { ar: 'السنة الأولى ثانوي', en: '1st Year Secondary' },
+      branches: {
+        sci_tech: {
+          label: { ar: 'علوم وتكنولوجيا', en: 'Sciences and Technology' },
+          subjects: [
+            { en: 'Arabic Language and Literature', ar: 'اللغة العربية وآدابها',      coeff: 3 },
+            { en: 'English Language',               ar: 'اللغة الإنجليزية',           coeff: 2 },
+            { en: 'French Language',                ar: 'اللغة الفرنسية',             coeff: 2 },
+            { en: 'Islamic Sciences',                ar: 'العلوم الإسلامية',           coeff: 2 },
+            { en: 'History and Geography',          ar: 'التاريخ والجغرافيا',         coeff: 2 },
+            { en: 'Mathematics',                    ar: 'الرياضيات',                  coeff: 5 },
+            { en: 'Physical Sciences',               ar: 'العلوم الفيزيائية',          coeff: 4 },
+            { en: 'Natural and Life Sciences',      ar: 'علوم الطبيعة والحياة',       coeff: 4 },
+            { en: 'Technology',                     ar: 'التكنولوجيا',                coeff: 2 },
+            { en: 'Computer Science',               ar: 'الإعلام الآلي',              coeff: 2 },
+            { en: 'Physical and Sports Education',  ar: 'التربية البدنية والرياضية',  coeff: 1 },
+            { en: 'Art Education',                  ar: 'التربية الفنية',             coeff: 1 },
+            { en: 'Amazigh Language',               ar: 'اللغة الأمازيغية',           coeff: 2 },
+          ]
+        },
+        arts: {
+          label: { ar: 'آداب', en: 'Arts' },
+          subjects: [
+            { en: 'Arabic Language and Literature', ar: 'اللغة العربية وآدابها',      coeff: 5 },
+            { en: 'English Language',               ar: 'اللغة الإنجليزية',           coeff: 3 },
+            { en: 'French Language',                ar: 'اللغة الفرنسية',             coeff: 3 },
+            { en: 'Islamic Sciences',                ar: 'العلوم الإسلامية',           coeff: 2 },
+            { en: 'History and Geography',          ar: 'التاريخ والجغرافيا',         coeff: 3 },
+            { en: 'Mathematics',                    ar: 'الرياضيات',                  coeff: 2 },
+            { en: 'Physical Sciences',               ar: 'العلوم الفيزيائية',          coeff: 2 },
+            { en: 'Natural and Life Sciences',      ar: 'علوم الطبيعة والحياة',       coeff: 2 },
+            { en: 'Computer Science',               ar: 'الإعلام الآلي',              coeff: 2 },
+            { en: 'Physical and Sports Education',  ar: 'التربية البدنية والرياضية',  coeff: 1 },
+            { en: 'Art Education',                  ar: 'التربية الفنية',             coeff: 1 },
+            { en: 'Amazigh Language',               ar: 'اللغة الأمازيغية',           coeff: 2 },
+          ]
+        },
+      }
+    },
+    y2: {
+      label: { ar: 'السنة الثانية ثانوي', en: '2nd Year Secondary' },
+      branches: {
+        arts_phil: {
+          label: { ar: 'آداب وفلسفة', en: 'Arts and Philosophy' },
+          subjects: [
+            { en: 'Arabic Language',                ar: 'اللغة العربية',              coeff: 5 },
+            { en: 'Philosophy',                     ar: 'الفلسفة',                    coeff: 4 },
+            { en: 'History and Geography',          ar: 'التاريخ والجغرافيا',         coeff: 3 },
+            { en: 'Amazigh Language',               ar: 'اللغة الأمازيغية',           coeff: 3 },
+            { en: 'English Language',               ar: 'اللغة الإنجليزية',           coeff: 2 },
+            { en: 'French Language',                ar: 'اللغة الفرنسية',             coeff: 2 },
+            { en: 'Computer Science',               ar: 'الإعلام الآلي',              coeff: 2 },
+            { en: 'Mathematics',                    ar: 'الرياضيات',                  coeff: 2 },
+            { en: 'Natural and Life Sciences',      ar: 'علوم الطبيعة والحياة',       coeff: 2 },
+            { en: 'Islamic Sciences',               ar: 'العلوم الإسلامية',           coeff: 2 },
+            { en: 'Physical and Sports Education',  ar: 'التربية البدنية والرياضية',  coeff: 1 },
+            { en: 'Art Education',                  ar: 'التربية الفنية',             coeff: 1 },
+          ]
+        },
+        lang: {
+          label: { ar: 'لغات أجنبية', en: 'Foreign Languages' },
+          subjects: [
+            { en: 'Spanish / German / Italian Language', ar: 'اللغة الإسبانية / الألمانية / الإيطالية', coeff: 5 },
+            { en: 'English Language',               ar: 'اللغة الإنجليزية',           coeff: 4 },
+            { en: 'French Language',                ar: 'اللغة الفرنسية',             coeff: 3 },
+            { en: 'Arabic Language',                ar: 'اللغة العربية',              coeff: 3 },
+            { en: 'Amazigh Language',               ar: 'اللغة الأمازيغية',           coeff: 2 },
+            { en: 'Philosophy',                     ar: 'الفلسفة',                    coeff: 2 },
+            { en: 'History and Geography',          ar: 'التاريخ والجغرافيا',         coeff: 2 },
+            { en: 'Computer Science',               ar: 'الإعلام الآلي',              coeff: 2 },
+            { en: 'Mathematics',                    ar: 'الرياضيات',                  coeff: 2 },
+            { en: 'Islamic Sciences',               ar: 'العلوم الإسلامية',           coeff: 2 },
+            { en: 'Physical and Sports Education',  ar: 'التربية البدنية والرياضية',  coeff: 1 },
+            { en: 'Art Education',                  ar: 'التربية الفنية',             coeff: 1 },
+          ]
+        },
+        arts: {
+          label: { ar: 'فنون', en: 'Arts' },
+          subjects: [
+            { en: 'Arts 1',                         ar: 'فنون 1',                     coeff: 5 },
+            { en: 'Arts 2',                         ar: 'فنون 2',                     coeff: 4 },
+            { en: 'Arabic Language',                ar: 'اللغة العربية',              coeff: 3 },
+            { en: 'Amazigh Language',               ar: 'اللغة الأمازيغية',           coeff: 3 },
+            { en: 'English Language',               ar: 'اللغة الإنجليزية',           coeff: 2 },
+            { en: 'French Language',                ar: 'اللغة الفرنسية',             coeff: 2 },
+            { en: 'Philosophy',                     ar: 'الفلسفة',                    coeff: 2 },
+            { en: 'History and Geography',          ar: 'التاريخ والجغرافيا',         coeff: 2 },
+            { en: 'Computer Science',               ar: 'الإعلام الآلي',              coeff: 2 },
+            { en: 'Mathematics',                    ar: 'الرياضيات',                  coeff: 2 },
+            { en: 'Physics',                        ar: 'الفيزياء',                   coeff: 1 },
+            { en: 'Islamic Sciences',               ar: 'العلوم الإسلامية',           coeff: 1 },
+            { en: 'Physical and Sports Education',  ar: 'التربية البدنية والرياضية',  coeff: 1 },
+          ]
+        },
+        math: {
+          label: { ar: 'رياضيات', en: 'Mathematics' },
+          subjects: [
+            { en: 'Mathematics',                    ar: 'الرياضيات',                  coeff: 6 },
+            { en: 'Physical Sciences',              ar: 'العلوم الفيزيائية',          coeff: 4 },
+            { en: 'Arabic Language',                ar: 'اللغة العربية',              coeff: 2 },
+            { en: 'Amazigh Language',               ar: 'اللغة الأمازيغية',           coeff: 2 },
+            { en: 'Computer Science',               ar: 'الإعلام الآلي',              coeff: 2 },
+            { en: 'Natural and Life Sciences',      ar: 'علوم الطبيعة والحياة',       coeff: 2 },
+            { en: 'English Language',               ar: 'اللغة الإنجليزية',           coeff: 2 },
+            { en: 'Philosophy',                     ar: 'الفلسفة',                    coeff: 2 },
+            { en: 'History and Geography',          ar: 'التاريخ والجغرافيا',         coeff: 2 },
+            { en: 'Islamic Sciences',               ar: 'العلوم الإسلامية',           coeff: 2 },
+            { en: 'French Language',                ar: 'اللغة الفرنسية',             coeff: 2 },
+            { en: 'Physical and Sports Education',  ar: 'التربية البدنية والرياضية',  coeff: 1 },
+            { en: 'Art Education',                  ar: 'التربية الفنية',             coeff: 1 },
+          ]
+        },
+        mgmt_econ: {
+          label: { ar: 'تسيير واقتصاد', en: 'Management and Economics' },
+          subjects: [
+            { en: 'Accounting and Financial Management', ar: 'التسيير المحاسبي والمالي', coeff: 5 },
+            { en: 'Economics and Management',       ar: 'الاقتصاد والمناجمنت',        coeff: 3 },
+            { en: 'Mathematics',                    ar: 'الرياضيات',                  coeff: 4 },
+            { en: 'Arabic Language',                ar: 'اللغة العربية',              coeff: 2 },
+            { en: 'Amazigh Language',               ar: 'اللغة الأمازيغية',           coeff: 2 },
+            { en: 'Computer Science',               ar: 'الإعلام الآلي',              coeff: 2 },
+            { en: 'English Language',               ar: 'اللغة الإنجليزية',           coeff: 3 },
+            { en: 'Philosophy',                     ar: 'الفلسفة',                    coeff: 2 },
+            { en: 'Law',                             ar: 'القانون',                    coeff: 2 },
+            { en: 'History and Geography',          ar: 'التاريخ والجغرافيا',         coeff: 2 },
+            { en: 'Islamic Sciences',               ar: 'العلوم الإسلامية',           coeff: 2 },
+            { en: 'French Language',                ar: 'اللغة الفرنسية',             coeff: 2 },
+            { en: 'Physical and Sports Education',  ar: 'التربية البدنية والرياضية',  coeff: 1 },
+            { en: 'Art Education',                  ar: 'التربية الفنية',             coeff: 1 },
+          ]
+        },
+        exp_sci: {
+          label: { ar: 'علوم تجريبية', en: 'Experimental Sciences' },
+          subjects: [
+            { en: 'Natural and Life Sciences',      ar: 'علوم الطبيعة والحياة',       coeff: 5 },
+            { en: 'Mathematics',                    ar: 'الرياضيات',                  coeff: 4 },
+            { en: 'Physical Sciences',              ar: 'العلوم الفيزيائية',          coeff: 4 },
+            { en: 'Arabic Language',                ar: 'اللغة العربية',              coeff: 2 },
+            { en: 'Amazigh Language',               ar: 'اللغة الأمازيغية',           coeff: 2 },
+            { en: 'Computer Science',               ar: 'الإعلام الآلي',              coeff: 2 },
+            { en: 'English Language',               ar: 'اللغة الإنجليزية',           coeff: 3 },
+            { en: 'Philosophy',                     ar: 'الفلسفة',                    coeff: 2 },
+            { en: 'History and Geography',          ar: 'التاريخ والجغرافيا',         coeff: 2 },
+            { en: 'Islamic Sciences',               ar: 'العلوم الإسلامية',           coeff: 2 },
+            { en: 'French Language',                ar: 'اللغة الفرنسية',             coeff: 2 },
+            { en: 'Physical and Sports Education',  ar: 'التربية البدنية والرياضية',  coeff: 1 },
+            { en: 'Art Education',                  ar: 'التربية الفنية',             coeff: 1 },
+          ]
+        },
+        tech_sci: {
+          label: { ar: 'شعبة هندسية', en: 'Technical Sciences' },
+          subjects: [
+            { en: 'Technology',                     ar: 'التكنولوجيا',                coeff: 6 },
+            { en: 'Mathematics',                    ar: 'الرياضيات',                  coeff: 4 },
+            { en: 'Physical Sciences',              ar: 'العلوم الفيزيائية',          coeff: 3 },
+            { en: 'Arabic Language',                ar: 'اللغة العربية',              coeff: 2 },
+            { en: 'Amazigh Language',               ar: 'اللغة الأمازيغية',           coeff: 2 },
+            { en: 'Computer Science',               ar: 'الإعلام الآلي',              coeff: 2 },
+            { en: 'English Language',               ar: 'اللغة الإنجليزية',           coeff: 3 },
+            { en: 'Philosophy',                     ar: 'الفلسفة',                    coeff: 2 },
+            { en: 'History and Geography',          ar: 'التاريخ والجغرافيا',         coeff: 2 },
+            { en: 'Islamic Sciences',               ar: 'العلوم الإسلامية',           coeff: 2 },
+            { en: 'French Language',                ar: 'اللغة الفرنسية',             coeff: 2 },
+            { en: 'Physical and Sports Education',  ar: 'التربية البدنية والرياضية',  coeff: 1 },
+            { en: 'Art Education',                  ar: 'التربية الفنية',             coeff: 1 },
+          ]
+        },
+      }
+    },
+    y3: {
+      label: { ar: 'البكالوريا', en: 'Baccalaureate' },
+      branches: {
+        arts_phil: {
+          label: { ar: 'آداب وفلسفة', en: 'Arts and Philosophy' },
+          subjects: [
+            { en: 'Arabic Language',                ar: 'اللغة العربية',              coeff: 7 },
+            { en: 'Philosophy',                     ar: 'الفلسفة',                    coeff: 6 },
+            { en: 'History and Geography',          ar: 'التاريخ والجغرافيا',         coeff: 4 },
+            { en: 'Amazigh Language',               ar: 'اللغة الأمازيغية',           coeff: 3 },
+            { en: 'English Language',               ar: 'اللغة الإنجليزية',           coeff: 3 },
+            { en: 'French Language',                ar: 'اللغة الفرنسية',             coeff: 2 },
+            { en: 'Islamic Sciences',               ar: 'العلوم الإسلامية',           coeff: 2 },
+            { en: 'Physical and Sports Education',  ar: 'التربية البدنية والرياضية',  coeff: 1 },
+          ]
+        },
+        lang: {
+          label: { ar: 'لغات أجنبية', en: 'Foreign Languages' },
+          subjects: [
+            { en: 'Spanish / German / Italian Language', ar: 'اللغة الإسبانية / الألمانية / الإيطالية', coeff: 6 },
+            { en: 'English Language',               ar: 'اللغة الإنجليزية',           coeff: 4 },
+            { en: 'French Language',                ar: 'اللغة الفرنسية',             coeff: 4 },
+            { en: 'Arabic Language',                ar: 'اللغة العربية',              coeff: 2 },
+            { en: 'Amazigh Language',               ar: 'اللغة الأمازيغية',           coeff: 2 },
+            { en: 'History and Geography',          ar: 'التاريخ والجغرافيا',         coeff: 2 },
+            { en: 'Islamic Sciences',               ar: 'العلوم الإسلامية',           coeff: 2 },
+            { en: 'Physical and Sports Education',  ar: 'التربية البدنية والرياضية',  coeff: 1 },
+          ]
+        },
+        arts: {
+          label: { ar: 'فنون', en: 'Arts' },
+          subjects: [
+            { en: 'Arts 1',                         ar: 'فنون 1',                     coeff: 6 },
+            { en: 'Arts 2',                         ar: 'فنون 2',                     coeff: 5 },
+            { en: 'Arabic Language',                ar: 'اللغة العربية',              coeff: 3 },
+            { en: 'Amazigh Language',               ar: 'اللغة الأمازيغية',           coeff: 3 },
+            { en: 'English Language',               ar: 'اللغة الإنجليزية',           coeff: 2 },
+            { en: 'French Language',                ar: 'اللغة الفرنسية',             coeff: 2 },
+            { en: 'History and Geography',          ar: 'التاريخ والجغرافيا',         coeff: 2 },
+            { en: 'Islamic Sciences',               ar: 'العلوم الإسلامية',           coeff: 2 },
+            { en: 'Physical and Sports Education',  ar: 'التربية البدنية والرياضية',  coeff: 1 },
+          ]
+        },
+        math: {
+          label: { ar: 'رياضيات', en: 'Mathematics' },
+          subjects: [
+            { en: 'Mathematics',                    ar: 'الرياضيات',                  coeff: 7 },
+            { en: 'Physical Sciences',              ar: 'العلوم الفيزيائية',          coeff: 6 },
+            { en: 'Natural and Life Sciences',      ar: 'علوم الطبيعة والحياة',       coeff: 2 },
+            { en: 'Arabic Language',                ar: 'اللغة العربية',              coeff: 2 },
+            { en: 'Amazigh Language',               ar: 'اللغة الأمازيغية',           coeff: 2 },
+            { en: 'Computer Science',               ar: 'الإعلام الآلي',              coeff: 2 },
+            { en: 'English Language',               ar: 'اللغة الإنجليزية',           coeff: 2 },
+            { en: 'History and Geography',          ar: 'التاريخ والجغرافيا',         coeff: 2 },
+            { en: 'Islamic Sciences',               ar: 'العلوم الإسلامية',           coeff: 2 },
+            { en: 'Physical and Sports Education',  ar: 'التربية البدنية والرياضية',  coeff: 1 },
+          ]
+        },
+        mgmt_econ: {
+          label: { ar: 'تسيير واقتصاد', en: 'Management and Economics' },
+          subjects: [
+            { en: 'Accounting and Financial Management', ar: 'التسيير المحاسبي والمالي', coeff: 6 },
+            { en: 'Economics and Management',       ar: 'الاقتصاد والمناجمنت',        coeff: 4 },
+            { en: 'Mathematics',                    ar: 'الرياضيات',                  coeff: 3 },
+            { en: 'Arabic Language',                ar: 'اللغة العربية',              coeff: 2 },
+            { en: 'Amazigh Language',               ar: 'اللغة الأمازيغية',           coeff: 2 },
+            { en: 'English Language',               ar: 'اللغة الإنجليزية',           coeff: 3 },
+            { en: 'Law',                             ar: 'القانون',                    coeff: 2 },
+            { en: 'History and Geography',          ar: 'التاريخ والجغرافيا',         coeff: 3 },
+            { en: 'Islamic Sciences',               ar: 'العلوم الإسلامية',           coeff: 2 },
+            { en: 'Physical and Sports Education',  ar: 'التربية البدنية والرياضية',  coeff: 1 },
+          ]
+        },
+        exp_sci: {
+          label: { ar: 'علوم تجريبية', en: 'Experimental Sciences' },
+          subjects: [
+            { en: 'Natural and Life Sciences',      ar: 'علوم الطبيعة والحياة',       coeff: 7 },
+            { en: 'Mathematics',                    ar: 'الرياضيات',                  coeff: 7 },
+            { en: 'Physical Sciences',              ar: 'العلوم الفيزيائية',          coeff: 6 },
+            { en: 'Arabic Language',                ar: 'اللغة العربية',              coeff: 3 },
+            { en: 'French Language',                ar: 'اللغة الفرنسية',             coeff: 2 },
+            { en: 'English Language',               ar: 'اللغة الإنجليزية',           coeff: 2 },
+            { en: 'History and Geography',          ar: 'التاريخ والجغرافيا',         coeff: 2 },
+            { en: 'Islamic Sciences',               ar: 'العلوم الإسلامية',           coeff: 2 },
+            { en: 'Philosophy',                     ar: 'الفلسفة',                    coeff: 2 },
+            { en: 'Computer Science',               ar: 'الإعلام الآلي',              coeff: 2 },
+            { en: 'Physical and Sports Education',  ar: 'التربية البدنية والرياضية',  coeff: 1 },
+            { en: 'Art Education',                  ar: 'التربية الفنية',             coeff: 1 },
+          ]
+        },
+        tech_sci: {
+          label: { ar: 'شعبة هندسية', en: 'Technical Sciences' },
+          subjects: [
+            { en: 'Technology',                     ar: 'التكنولوجيا',                coeff: 7 },
+            { en: 'Mathematics',                    ar: 'الرياضيات',                  coeff: 5 },
+            { en: 'Physical Sciences',              ar: 'العلوم الفيزيائية',          coeff: 4 },
+            { en: 'Computer Science',               ar: 'الإعلام الآلي',              coeff: 3 },
+            { en: 'Arabic Language',                ar: 'اللغة العربية',              coeff: 2 },
+            { en: 'Amazigh Language',               ar: 'اللغة الأمازيغية',           coeff: 2 },
+            { en: 'English Language',               ar: 'اللغة الإنجليزية',           coeff: 3 },
+            { en: 'History and Geography',          ar: 'التاريخ والجغرافيا',         coeff: 2 },
+            { en: 'Islamic Sciences',               ar: 'العلوم الإسلامية',           coeff: 2 },
+            { en: 'Physical and Sports Education',  ar: 'التربية البدنية والرياضية',  coeff: 1 },
+          ]
+        },
+      }
+    }
+  };
+
+  const TEXT = {
+    chooseYear:   { ar: 'اختر سنتك الدراسية', en: 'Choose your school year' },
+    yearEyebrow:  { ar: 'حاسبة المعدل',        en: 'GPA Calculator' },
+    yearTitle:    { ar: 'حاسبة المعدل',        en: 'GPA Calculator' },
+    yearSub:      { ar: 'اختر السنة الدراسية للبدء.', en: 'Select your school year to get started.' },
+    chooseBranch: { ar: 'اختر شعبتك',          en: 'Choose your branch' },
+    branchSub:    { ar: 'اختر الشعبة لعرض حاسبة المعدل الخاصة بها.', en: 'Select your branch to load its GPA calculator.' },
+    calcSub:      { ar: 'أدخل علامتك في كل مادة، وستظهر النتيجة فورًا.', en: 'Enter your score for each subject — results update instantly.' },
+    comingSoon:   { ar: 'سيتم إضافة مواد هذه الشعبة قريبًا. تابعنا للتحديث!', en: 'Subjects for this branch will be added soon. Stay tuned!' },
+  };
+
+  let currentLang = 'ar';
+  let currentYear = null;
+  let currentBranchKey = null;
+  let currentSubjects = [];
+
+  const t = (key) => TEXT[key][currentLang];
+  const backBtn = document.getElementById('back-btn');
+
+  /* ---------- Screen router ---------- */
+  function showScreen(name) {
+    document.getElementById('screen-year').hidden   = name !== 'year';
+    document.getElementById('screen-branch').hidden = name !== 'branch';
+    document.getElementById('screen-calc').hidden   = name !== 'calc';
+    backBtn.classList.toggle('show', name !== 'year');
+  }
+
+  /* ---------- Screen 1: Year ---------- */
+  function renderYearScreen() {
+    document.getElementById('eyebrow').textContent = t('yearEyebrow');
+    document.getElementById('page-title').textContent = t('yearTitle');
+    document.getElementById('page-subtitle').textContent = t('yearSub');
+
+    const grid = document.getElementById('screen-year');
+    grid.innerHTML = '';
+    Object.keys(DATA).forEach((yearKey) => {
+      const year = DATA[yearKey];
+      const div = document.createElement('div');
+      div.className = 'choice-card';
+      div.innerHTML = `<div class="choice-title">${year.label[currentLang]}</div>`;
+      div.onclick = () => selectYear(yearKey);
+      grid.appendChild(div);
+    });
+  }
+
+  function selectYear(yearKey) {
+    currentYear = yearKey;
+    showScreen('branch');
+    renderBranchScreen();
+  }
+
+  /* ---------- Screen 2: Branch ---------- */
+  function renderBranchScreen() {
+    const year = DATA[currentYear];
+    document.getElementById('eyebrow').textContent = year.label[currentLang];
+    document.getElementById('page-title').textContent = t('chooseBranch');
+    document.getElementById('page-subtitle').textContent = t('branchSub');
+
+    const grid = document.getElementById('screen-branch');
+    grid.innerHTML = '';
+    Object.keys(year.branches).forEach((branchKey) => {
+      const branch = year.branches[branchKey];
+      const div = document.createElement('div');
+      div.className = 'choice-card';
+      div.innerHTML = `<div class="choice-title">${branch.label[currentLang]}</div>`;
+      div.onclick = () => selectBranch(branchKey);
+      grid.appendChild(div);
+    });
+  }
+
+  function selectBranch(branchKey) {
+    currentBranchKey = branchKey;
+    showScreen('calc');
+    renderCalcScreen();
+  }
+
+  /* ---------- Screen 3: Calculator ---------- */
+  function renderCalcScreen() {
+    const year = DATA[currentYear];
+    const branch = year.branches[currentBranchKey];
+    currentSubjects = branch.subjects;
+
+    document.getElementById('eyebrow').textContent = `${year.label[currentLang]} · ${branch.label[currentLang]}`;
+    document.getElementById('page-title').textContent = t('yearTitle');
+    document.getElementById('page-subtitle').textContent = t('calcSub');
+
+    const cardEl = document.querySelector('#screen-calc .card');
+    const progressEl = document.querySelector('#screen-calc .progress-wrap');
+    const resetEl = document.querySelector('#screen-calc .reset-btn');
+    const hintEl = document.querySelector('#screen-calc .hint');
+
+    if (currentSubjects.length === 0) {
+      if (!document.getElementById('placeholder-note')) {
+        const note = document.createElement('div');
+        note.id = 'placeholder-note';
+        note.className = 'card placeholder-note';
+        note.textContent = t('comingSoon');
+        cardEl.after(note);
+      }
+      document.getElementById('placeholder-note').textContent = t('comingSoon');
+      document.getElementById('placeholder-note').hidden = false;
+      cardEl.hidden = true;
+      progressEl.hidden = true;
+      resetEl.hidden = true;
+      hintEl.hidden = true;
+      return;
+    }
+
+    const note = document.getElementById('placeholder-note');
+    if (note) note.hidden = true;
+    cardEl.hidden = false;
+    progressEl.hidden = false;
+    resetEl.hidden = false;
+    hintEl.hidden = false;
+
+    renderTable();
+    recalculate();
+    loadScores();
+  }
+
+  /* ---------- Back navigation ---------- */
+  function goBack() {
+    if (!document.getElementById('screen-calc').hidden) {
+      showScreen('branch');
+      renderBranchScreen();
+    } else if (!document.getElementById('screen-branch').hidden) {
+      currentYear = null;
+      showScreen('year');
+      renderYearScreen();
+    }
+  }
+
+  /* ---------- Persistence (per year + branch) ---------- */
+  function storageKey() {
+    return `gpa-scores__${currentYear}__${currentBranchKey}`;
+  }
+
+  function saveScores() {
+    const scores = {};
+    currentSubjects.forEach((_, i) => {
+      const el = document.getElementById(`input-${i}`);
+      if (el && el.value !== '') scores[i] = el.value;
+    });
+    try {
+      localStorage.setItem(storageKey(), JSON.stringify(scores));
+    } catch (e) { /* storage unavailable — fail silently */ }
+  }
+
+  function loadScores() {
+    let scores = {};
+    try {
+      scores = JSON.parse(localStorage.getItem(storageKey())) || {};
+    } catch (e) { scores = {}; }
+
+    currentSubjects.forEach((_, i) => {
+      const el = document.getElementById(`input-${i}`);
+      if (el && scores[i] !== undefined) {
+        el.value = scores[i];
+        onScoreChange(i, el, false);
+      }
+    });
+  }
+
+  function clearScores() {
+    try { localStorage.removeItem(storageKey()); } catch (e) { /* ignore */ }
+  }
+
+  /* ---------- Table logic (per-branch) ---------- */
+  function subjectName(sub) {
+    return currentLang === 'ar' ? sub.ar : sub.en;
+  }
+
+  function totalCoeff() {
+    return currentSubjects.reduce((s, x) => s + x.coeff, 0);
+  }
+
+  function renderTable() {
+    const tbody = document.getElementById('tbody');
+    tbody.innerHTML = '';
+    currentSubjects.forEach((sub, i) => {
+      const tr = document.createElement('tr');
+      tr.innerHTML = `
+        <td><span class="subject-name">${subjectName(sub)}</span></td>
+        <td><span class="coeff">×${sub.coeff}</span></td>
+        <td>
+          <input
+            class="score-input"
+            type="number"
+            min="0" max="20" step="0.25"
+            placeholder="—"
+            id="input-${i}"
+            oninput="onScoreChange(${i}, this)"
+          />
+        </td>
+        <td><span class="weighted" id="weighted-${i}">—</span></td>
+      `;
+      tbody.appendChild(tr);
+    });
+  }
+
+  function onScoreChange(i, el, shouldSave = true) {
+    const val = parseFloat(el.value);
+    const weightedEl = document.getElementById(`weighted-${i}`);
+
+    if (el.value === '' || isNaN(val)) {
+      el.classList.remove('invalid');
+      weightedEl.textContent = '—';
+      weightedEl.classList.remove('filled');
+    } else if (val < 0 || val > 20) {
+      el.classList.add('invalid');
+      weightedEl.textContent = '!';
+      weightedEl.classList.remove('filled');
+    } else {
+      el.classList.remove('invalid');
+      const w = (val * currentSubjects[i].coeff).toFixed(2);
+      weightedEl.textContent = w;
+      weightedEl.classList.add('filled');
+    }
+
+    recalculate();
+    if (shouldSave) saveScores();
+  }
+
+  function recalculate() {
+    let sumWeighted = 0;
+    let sumCoeff    = 0;
+    let anyInvalid  = false;
+
+    currentSubjects.forEach((sub, i) => {
+      const el = document.getElementById(`input-${i}`);
+      if (!el) return;
+      const val = parseFloat(el.value);
+      if (el.value !== '' && !isNaN(val)) {
+        if (val < 0 || val > 20) { anyInvalid = true; return; }
+        sumWeighted += val * sub.coeff;
+        sumCoeff    += sub.coeff;
+      }
+    });
+
+    const gpaEl   = document.getElementById('gpa-display');
+    const badgeEl = document.getElementById('grade-badge');
+    const fillEl  = document.getElementById('progress-fill');
+    const metaEl  = document.getElementById('gpa-meta');
+    const total   = totalCoeff();
+
+    const labels = {
+      error:     { ar: 'خطأ',                 en: 'Error' },
+      outRange:  { ar: 'العلامة خارج النطاق',  en: 'Score out of range' },
+      empty:     { ar: 'أدخل العلامات',        en: 'Enter scores' },
+      excellent: { ar: 'ممتاز',                en: 'Excellent' },
+      veryGood:  { ar: 'جيد جدًا',              en: 'Very Good' },
+      good:      { ar: 'جيد',                  en: 'Good' },
+      pass:      { ar: 'مقبول',                en: 'Pass' },
+      fail:      { ar: 'راسب',                 en: 'Fail' },
+      allCoeff:  { ar: `جميع المعاملات (${total}) · اكتمال 100%`, en: `All ${total} coefficients · 100% complete` },
+    };
+
+    if (anyInvalid) {
+      gpaEl.className   = 'gpa-value bad';
+      gpaEl.textContent = labels.error[currentLang];
+      badgeEl.className = 'grade-badge bad';
+      badgeEl.textContent = labels.outRange[currentLang];
+      fillEl.style.width = '0%';
+      metaEl.textContent = '';
+      return;
+    }
+
+    if (sumCoeff === 0) {
+      gpaEl.className   = 'gpa-value empty';
+      gpaEl.textContent = '—';
+      badgeEl.className = 'grade-badge';
+      badgeEl.textContent = labels.empty[currentLang];
+      fillEl.style.width = '0%';
+      fillEl.className  = 'progress-bar-fill';
+      metaEl.textContent = '';
+      return;
+    }
+
+    const gpa    = sumWeighted / sumCoeff;
+    const pct    = (gpa / 20 * 100).toFixed(1);
+    const filled = sumCoeff === total;
+
+    gpaEl.textContent = gpa.toFixed(2) + ' / 20';
+    fillEl.style.width = pct + '%';
+    metaEl.textContent = filled
+      ? labels.allCoeff[currentLang]
+      : (currentLang === 'ar'
+          ? `${sumCoeff} / ${total} معاملات مدخلة`
+          : `${sumCoeff} / ${total} coefficients entered`);
+
+    let tier, labelKey;
+    if (gpa >= 16)      { tier = 'good'; labelKey = 'excellent'; }
+    else if (gpa >= 14) { tier = 'good'; labelKey = 'veryGood'; }
+    else if (gpa >= 12) { tier = 'warn'; labelKey = 'good'; }
+    else if (gpa >= 10) { tier = 'warn'; labelKey = 'pass'; }
+    else                { tier = 'bad';  labelKey = 'fail'; }
+
+    gpaEl.className   = `gpa-value ${tier === 'bad' ? 'bad' : ''}`.trim();
+    badgeEl.className = `grade-badge ${tier === 'bad' ? 'bad' : ''}`.trim();
+    badgeEl.textContent = labels[labelKey][currentLang];
+    fillEl.className  = `progress-bar-fill ${tier === 'bad' ? 'bad' : ''}`.trim();
+  }
+
+  function resetAll() {
+    currentSubjects.forEach((_, i) => {
+      const el = document.getElementById(`input-${i}`);
+      if (!el) return;
+      el.value = '';
+      el.classList.remove('invalid');
+      const wEl = document.getElementById(`weighted-${i}`);
+      wEl.textContent = '—';
+      wEl.classList.remove('filled');
+    });
+    recalculate();
+    clearScores();
+  }
+
+  /* ---------- Language toggle ---------- */
+  function toggleLang() {
+    currentLang = currentLang === 'ar' ? 'en' : 'ar';
+    const html = document.documentElement;
+    const btn = document.getElementById('lang-toggle');
+
+    if (currentLang === 'ar') {
+      html.setAttribute('lang', 'ar');
+      html.setAttribute('dir', 'rtl');
+      btn.textContent = 'EN / English';
+    } else {
+      html.setAttribute('lang', 'en');
+      html.setAttribute('dir', 'ltr');
+      btn.textContent = 'AR / العربية';
+    }
+
+    document.querySelectorAll('[data-ar][data-en]').forEach(el => {
+      el.textContent = currentLang === 'ar' ? el.getAttribute('data-ar') : el.getAttribute('data-en');
+    });
+
+    // Re-render whichever screen is currently active
+    if (!document.getElementById('screen-year').hidden) {
+      renderYearScreen();
+    } else if (!document.getElementById('screen-branch').hidden) {
+      renderBranchScreen();
+    } else if (!document.getElementById('screen-calc').hidden) {
+      renderCalcScreen();
+    }
+  }
+
+  /* ---------- Init ---------- */
+  showScreen('year');
+  renderYearScreen();
+</script>
+</body>
+</html>
